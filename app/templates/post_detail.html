@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}{{ post.title }} - Personal Blog{% endblock %}
+{% block content %}
+<article class="post">
+  <h1>{{ post.title }}</h1>
+  <p class="meta">
+    作者 {{ post.author.username }} · {{ post.published_at.strftime("%Y-%m-%d %H:%M") if post.published_at else post.created_at.strftime("%Y-%m-%d %H:%M") }}
+  </p>
+  <section class="post-content">{{ post.content_html | safe }}</section>
+</article>
+{% endblock %}
+

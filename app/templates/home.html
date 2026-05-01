@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}首页 - Personal Blog{% endblock %}
+{% block content %}
+<section class="hero">
+  <h1>文章列表</h1>
+  <p>简约但不简单的个人博客系统。</p>
+</section>
+
+<section class="card-grid">
+  {% if posts %}
+    {% for post in posts %}
+      <article class="card">
+        <h2><a href="/posts/{{ post.slug }}">{{ post.title }}</a></h2>
+        <p class="meta">
+          发布于 {{ post.published_at.strftime("%Y-%m-%d %H:%M") if post.published_at else post.created_at.strftime("%Y-%m-%d %H:%M") }}
+        </p>
+        <p>{{ post.summary }}</p>
+      </article>
+    {% endfor %}
+  {% else %}
+    <p class="empty">暂无已发布文章。</p>
+  {% endif %}
+</section>
+{% endblock %}
+

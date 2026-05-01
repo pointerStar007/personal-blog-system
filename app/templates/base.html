@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}Personal Blog{% endblock %}</title>
+  <link rel="stylesheet" href="/static/css/main.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container nav-row">
+      <a href="/" class="brand">Personal Blog</a>
+      <nav class="nav">
+        <a href="/">首页</a>
+        {% if current_user and current_user.is_admin %}
+          <a href="/posts/admin">管理</a>
+        {% endif %}
+        {% if current_user %}
+          <form method="post" action="/auth/logout" class="inline-form">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+            <button type="submit" class="link-button">退出</button>
+          </form>
+        {% else %}
+          <a href="/auth/login">登录</a>
+          <a href="/auth/register">注册</a>
+        {% endif %}
+      </nav>
+    </div>
+  </header>
+  <main class="container main-content">
+    {% block content %}{% endblock %}
+  </main>
+  <footer class="site-footer">
+    <div class="container footer-inner">Powered by FastAPI + MySQL</div>
+  </footer>
+</body>
+</html>
+

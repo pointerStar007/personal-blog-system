@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block title %}{% if post %}编辑文章{% else %}新建文章{% endif %} - Personal Blog{% endblock %}
+{% block content %}
+<section class="editor-box">
+  <h1>{% if post %}编辑文章{% else %}新建文章{% endif %}</h1>
+  {% if error %}
+    <p class="error">{{ error }}</p>
+  {% endif %}
+  <form method="post" action="{{ form_action }}" class="form-stack">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <label>
+      标题
+      <input type="text" name="title" required maxlength="180" minlength="3" value="{{ post.title if post else '' }}">
+    </label>
+    <label>
+      摘要
+      <input type="text" name="summary" maxlength="400" value="{{ post.summary if post else '' }}">
+    </label>
+    <label>
+      内容 (HTML 白名单过滤)
+      <textarea name="content" required minlength="10" maxlength="20000" rows="14">{{ post.content_markdown if post else '' }}</textarea>
+    </label>
+    <label>
+      状态
+      <select name="status_value">
+        <option value="draft" {% if post and post.status == 'draft' %}selected{% endif %}>draft</option>
+        <option value="published" {% if post and post.status == 'published' %}selected{% endif %}>published</option>
+      </select>
+    </label>
+    <button type="submit">保存</button>
+  </form>
+</section>
+{% endblock %}
+

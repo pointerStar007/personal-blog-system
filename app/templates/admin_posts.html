@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}文章管理 - Personal Blog{% endblock %}
+{% block content %}
+<section class="admin-head">
+  <h1>文章管理</h1>
+  <a class="button-link" href="/posts/admin/new">新建文章</a>
+</section>
+
+<section class="table-wrap">
+  <table>
+    <thead>
+      <tr>
+        <th>ID</th>
+        <th>标题</th>
+        <th>状态</th>
+        <th>更新时间</th>
+        <th>操作</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for post in posts %}
+      <tr>
+        <td>{{ post.id }}</td>
+        <td>{{ post.title }}</td>
+        <td>{{ post.status }}</td>
+        <td>{{ post.updated_at.strftime("%Y-%m-%d %H:%M") }}</td>
+        <td class="action-cell">
+          <a href="/posts/admin/{{ post.id }}/edit">编辑</a>
+          <form method="post" action="/posts/admin/{{ post.id }}/delete" class="inline-form">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+            <button type="submit" class="link-button danger">删除</button>
+          </form>
+        </td>
+      </tr>
+      {% else %}
+      <tr><td colspan="5">暂无文章。</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</section>
+{% endblock %}
+
