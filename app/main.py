@@ -1,3 +1,4 @@
+from pathlib import Path
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, Request
@@ -7,6 +8,7 @@ from starlette.middleware.base import BaseHTTPMiddleware
 
 from app.api import auth, pages, posts
 from app.core.config import get_settings
+from app.db.bootstrap import migrate_schema
 from app.db.base import Base
 from app.db.session import engine
 from app.services.security import generate_csrf_token, sign_csrf_token
@@ -15,6 +17,8 @@ from app.services.security import generate_csrf_token, sign_csrf_token
 @asynccontextmanager
 async def lifespan(_: FastAPI):
     Base.metadata.create_all(bind=engine)
+    migrate_schema(engine)
+    Path(settings.app_upload_dir).mkdir(parents=True, exist_ok=True)
     yield
 
 
@@ -62,10 +66,12 @@ class CSRFCookieMiddleware(BaseHTTPMiddleware):
 
 
 settings = get_settings()
+Path(settings.app_upload_dir).mkdir(parents=True, exist_ok=True)
 app = FastAPI(title=settings.app_name, debug=settings.app_debug, lifespan=lifespan)
 app.add_middleware(SecurityHeadersMiddleware)
 app.add_middleware(CSRFCookieMiddleware)
 app.mount("/static", StaticFiles(directory="app/static"), name="static")
+app.mount("/uploads", StaticFiles(directory=settings.app_upload_dir), name="uploads")
 app.include_router(auth.router)
 app.include_router(posts.router)
 app.include_router(pages.router)

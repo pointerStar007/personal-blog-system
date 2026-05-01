@@ -1,25 +1,104 @@
 {% extends "base.html" %}
-{% block title %}首页 - Personal Blog{% endblock %}
+{% block title %}首页 - Pointer Blog{% endblock %}
 {% block content %}
-<section class="hero">
-  <h1>文章列表</h1>
-  <p>简约但不简单的个人博客系统。</p>
+<section class="hero-zone">
+  <div class="hero-copy">
+    <p class="hero-kicker">Engineering Blog System</p>
+    <h1>内容、归档、媒体与可扩展架构的一体化博客</h1>
+    <p>支持 Markdown / HTML / RichText，分类标签归档完整，编辑与展示闭环。</p>
+  </div>
+  <form class="search-panel" method="get" action="/">
+    <div class="field-row">
+      <label>关键词</label>
+      <input type="text" name="q" value="{{ filters.q }}" placeholder="搜索标题或摘要">
+    </div>
+    <div class="field-grid">
+      <div>
+        <label>分类</label>
+        <input type="text" name="category" value="{{ filters.category }}" placeholder="category slug">
+      </div>
+      <div>
+        <label>标签</label>
+        <input type="text" name="tag" value="{{ filters.tag }}" placeholder="tag slug">
+      </div>
+      <div>
+        <label>年份</label>
+        <input type="number" name="year" value="{{ filters.year }}" placeholder="2026">
+      </div>
+      <div>
+        <label>月份</label>
+        <input type="number" name="month" value="{{ filters.month }}" min="1" max="12" placeholder="5">
+      </div>
+    </div>
+    <button type="submit">筛选内容</button>
+  </form>
 </section>
 
-<section class="card-grid">
-  {% if posts %}
+<section class="featured-grid">
+  {% for post in featured %}
+  <article class="featured-card">
+    {% if post.cover_image_url %}
+      <img src="{{ post.cover_image_url }}" alt="{{ post.title }}" loading="lazy">
+    {% endif %}
+    <div>
+      <p class="badge">Featured</p>
+      <h2><a href="/posts/{{ post.slug }}">{{ post.title }}</a></h2>
+      <p>{{ post.summary }}</p>
+    </div>
+  </article>
+  {% endfor %}
+</section>
+
+<section class="content-layout">
+  <div class="post-stream">
     {% for post in posts %}
-      <article class="card">
-        <h2><a href="/posts/{{ post.slug }}">{{ post.title }}</a></h2>
-        <p class="meta">
-          发布于 {{ post.published_at.strftime("%Y-%m-%d %H:%M") if post.published_at else post.created_at.strftime("%Y-%m-%d %H:%M") }}
-        </p>
-        <p>{{ post.summary }}</p>
-      </article>
+    <article class="stream-card">
+      <p class="meta-line">
+        {{ post.published_at.strftime("%Y-%m-%d") if post.published_at else post.created_at.strftime("%Y-%m-%d") }}
+        · {{ post.author.username }}
+        {% if post.category %} · {{ post.category.name }}{% endif %}
+      </p>
+      <h3><a href="/posts/{{ post.slug }}">{{ post.title }}</a></h3>
+      <p>{{ post.summary }}</p>
+      <div class="tag-row">
+        {% for rel in post.tag_relations %}
+          <a href="/?tag={{ rel.tag.slug }}" class="tag-chip">#{{ rel.tag.name }}</a>
+        {% endfor %}
+      </div>
+    </article>
+    {% else %}
+      <p class="empty-state">暂无符合筛选条件的文章。</p>
     {% endfor %}
-  {% else %}
-    <p class="empty">暂无已发布文章。</p>
-  {% endif %}
+  </div>
+  <aside class="sidebar">
+    <section class="side-card">
+      <h4>分类</h4>
+      <ul>
+        {% for item, count in categories %}
+        <li><a href="/?category={{ item.slug }}">{{ item.name }}</a><span>{{ count }}</span></li>
+        {% endfor %}
+      </ul>
+    </section>
+    <section class="side-card">
+      <h4>标签</h4>
+      <div class="tag-cloud">
+        {% for item, count in tags %}
+          <a href="/?tag={{ item.slug }}">#{{ item.name }} <small>{{ count }}</small></a>
+        {% endfor %}
+      </div>
+    </section>
+    <section class="side-card">
+      <h4>归档</h4>
+      <ul>
+        {% for row in archives %}
+        <li>
+          <a href="/?year={{ row.year }}&month={{ row.month }}">{{ row.year }}-{{ "%02d"|format(row.month|int) }}</a>
+          <span>{{ row.count }}</span>
+        </li>
+        {% endfor %}
+      </ul>
+    </section>
+  </aside>
 </section>
 {% endblock %}
 

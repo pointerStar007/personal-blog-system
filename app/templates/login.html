@@ -1,8 +1,9 @@
 {% extends "base.html" %}
-{% block title %}登录 - Personal Blog{% endblock %}
+{% block title %}登录 - Pointer Blog{% endblock %}
 {% block content %}
 <section class="auth-box">
-  <h1>登录</h1>
+  <p class="hero-kicker">Sign In</p>
+  <h1>登录内容后台</h1>
   {% if error %}
     <p class="error">{{ error }}</p>
   {% endif %}
@@ -20,4 +21,3 @@
   </form>
 </section>
 {% endblock %}
-

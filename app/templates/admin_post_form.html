@@ -1,34 +1,112 @@
 {% extends "base.html" %}
-{% block title %}{% if post %}编辑文章{% else %}新建文章{% endif %} - Personal Blog{% endblock %}
+{% block title %}{% if post %}编辑文章{% else %}新建文章{% endif %} - Pointer Blog{% endblock %}
 {% block content %}
-<section class="editor-box">
-  <h1>{% if post %}编辑文章{% else %}新建文章{% endif %}</h1>
-  {% if error %}
-    <p class="error">{{ error }}</p>
-  {% endif %}
-  <form method="post" action="{{ form_action }}" class="form-stack">
-    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
-    <label>
-      标题
-      <input type="text" name="title" required maxlength="180" minlength="3" value="{{ post.title if post else '' }}">
-    </label>
-    <label>
-      摘要
-      <input type="text" name="summary" maxlength="400" value="{{ post.summary if post else '' }}">
-    </label>
-    <label>
-      内容 (HTML 白名单过滤)
-      <textarea name="content" required minlength="10" maxlength="20000" rows="14">{{ post.content_markdown if post else '' }}</textarea>
-    </label>
-    <label>
-      状态
-      <select name="status_value">
-        <option value="draft" {% if post and post.status == 'draft' %}selected{% endif %}>draft</option>
-        <option value="published" {% if post and post.status == 'published' %}selected{% endif %}>published</option>
-      </select>
-    </label>
-    <button type="submit">保存</button>
-  </form>
+<section class="admin-editor">
+  <div class="editor-main">
+    <h1>{% if post %}编辑文章{% else %}新建文章{% endif %}</h1>
+    {% if error %}
+      <p class="error">{{ error }}</p>
+    {% endif %}
+    <form method="post" action="{{ form_action }}" class="editor-form">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      <div class="field-grid two-col">
+        <label>
+          标题
+          <input type="text" name="title" required maxlength="180" minlength="3" value="{{ post.title if post else '' }}">
+        </label>
+        <label>
+          封面图 URL
+          <input type="text" name="cover_image_url" maxlength="512" value="{{ post.cover_image_url if post else '' }}">
+        </label>
+      </div>
+      <label>
+        摘要
+        <textarea name="summary" rows="3" maxlength="400">{{ post.summary if post else '' }}</textarea>
+      </label>
+      <div class="field-grid four-col">
+        <label>
+          内容格式
+          <select name="content_format" id="content_format">
+            {% set fmt = post.content_format if post else "markdown" %}
+            <option value="markdown" {% if fmt == "markdown" %}selected{% endif %}>Markdown</option>
+            <option value="html" {% if fmt == "html" %}selected{% endif %}>HTML</option>
+            <option value="richtext" {% if fmt == "richtext" %}selected{% endif %}>RichText(HTML)</option>
+          </select>
+        </label>
+        <label>
+          分类
+          <input type="text" name="category_name" maxlength="80" value="{{ post.category.name if post and post.category else '' }}" list="category_list">
+          <datalist id="category_list">
+            {% for c in categories %}<option value="{{ c.name }}"></option>{% endfor %}
+          </datalist>
+        </label>
+        <label>
+          标签
+          <input type="text" name="tags" maxlength="400" value="{{ ', '.join(post_tags) if post_tags else '' }}" placeholder="Python, FastAPI, Design">
+        </label>
+        <label>
+          状态
+          <select name="status_value">
+            <option value="draft" {% if post and post.status == 'draft' %}selected{% endif %}>draft</option>
+            <option value="published" {% if post and post.status == 'published' %}selected{% endif %}>published</option>
+          </select>
+        </label>
+      </div>
+      <label class="inline-check">
+        <input type="checkbox" name="is_featured_value" value="true" {% if post and post.is_featured %}checked{% endif %}>
+        设为精选文章
+      </label>
+      <label>
+        正文
+        <textarea id="body_raw" name="body_raw" required minlength="10" maxlength="100000" rows="20">{{ post.body_raw if post else '' }}</textarea>
+      </label>
+      <div class="editor-actions">
+        <button type="button" id="preview_btn" data-csrf="{{ csrf_token }}">预览渲染</button>
+        <button type="submit">保存文章</button>
+      </div>
+    </form>
+  </div>
+
+  <aside class="editor-side">
+    <section class="side-card">
+      <h4>媒体上传</h4>
+      <form id="media_upload_form" class="form-stack">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        <input type="file" name="file" required>
+        <input type="text" name="alt_text" maxlength="255" placeholder="图片描述(可选)">
+        <button type="submit">上传媒体</button>
+      </form>
+      <p class="hint">支持 jpg/png/webp/gif/mp4/webm/mov，最大 20MB。</p>
+      <div id="upload_result" class="upload-result"></div>
+    </section>
+    <section class="side-card media-grid">
+      <h4>媒体库</h4>
+      {% for item in media_items %}
+      <div class="media-item">
+        {% if item.media_kind == "image" %}
+          <img src="/uploads/images/{{ item.storage_name }}" alt="{{ item.alt_text or item.original_name }}">
+        {% else %}
+          <video src="/uploads/videos/{{ item.storage_name }}" controls></video>
+        {% endif %}
+        <div>
+          <p>{{ item.original_name }}</p>
+          <code>/uploads/{% if item.media_kind == "image" %}images{% else %}videos{% endif %}/{{ item.storage_name }}</code>
+        </div>
+      </div>
+      {% else %}
+      <p class="empty-state">暂无媒体。</p>
+      {% endfor %}
+    </section>
+  </aside>
 </section>
+
+<section class="preview-panel">
+  <h3>实时预览</h3>
+  <div id="preview_html" class="article-body">{{ preview_html | safe }}</div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script src="/static/js/editor.js"></script>
 {% endblock %}
 

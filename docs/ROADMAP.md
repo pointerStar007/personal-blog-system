@@ -1,39 +1,52 @@
-# 开发 Roadmap
+# Roadmap (Refactor v2)
 
-## 目标
-构建一个可上线演进的个人博客系统，默认具备基础安全能力与自动化测试。
+## Completed in this iteration
 
-## 里程碑
+1. Content Engine
+- Multi-format content (`markdown/html/richtext`)
+- Unified render pipeline with sanitization
+- Live preview endpoint
 
-1. `M1` 项目初始化
-- Python 依赖与配置管理
-- FastAPI 基础入口
-- SQLAlchemy + MySQL 连接
+2. Information Architecture
+- Category and tag taxonomy
+- Archive timeline by year-month
+- Search and filter model
 
-2. `M2` 用户与权限
-- 注册/登录/登出
-- JWT Cookie 会话
-- 管理员角色（首个用户自动管理员）
+3. Media Capability
+- Upload pipeline (image/video)
+- Media asset persistence
+- Admin-side media library integration
 
-3. `M3` 博客核心
-- 文章数据模型
-- 管理端文章 CRUD
-- 发布与草稿状态管理
+4. Admin Experience
+- Editor workspace redesign
+- Metadata controls (category/tags/featured/cover)
+- Preview + upload loop in one page
 
-4. `M4` 展示与 API
-- 首页列表页、详情页
-- 公开 JSON API
+5. Frontend Redesign
+- Structured homepage with hero/featured/sidebar
+- Post detail with related content and metadata
+- Better visual hierarchy and responsive behavior
 
-5. `M5` 安全增强
-- CSRF 防护
-- XSS 清洗
-- 安全响应头
+6. Engineering & Quality
+- Lightweight schema migration bootstrap
+- Test suite upgraded and passed
+- Git modular commits and remote sync
 
-6. `M6` 测试与验收
-- 流程化测试
-- 安全回归测试
+## Next iteration suggestions
 
-7. `M7` Git 与发布
-- 分步提交
-- 远程仓库绑定与推送
+1. Editor Experience 2.0
+- WYSIWYG toolbar (heading/list/code/link/image/video button set)
+- Drag-and-drop media upload in editor
+
+2. SEO & Delivery
+- Sitemap.xml / RSS / OpenGraph metadata
+- Caching and pagination
+
+3. Data Evolution
+- Alembic migration chain
+- Soft delete / scheduled publish
+
+4. Governance
+- Role model (editor vs admin)
+- Audit log and operation history
 

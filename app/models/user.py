@@ -21,4 +21,4 @@ class User(Base):
     )
 
     posts = relationship("Post", back_populates="author", cascade="all, delete-orphan")
-
+    media_assets = relationship("MediaAsset", back_populates="owner", cascade="all, delete-orphan")

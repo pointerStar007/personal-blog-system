@@ -3,15 +3,20 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>{% block title %}Personal Blog{% endblock %}</title>
+  <title>{% block title %}Pointer Blog{% endblock %}</title>
   <link rel="stylesheet" href="/static/css/main.css">
 </head>
 <body>
+  <div class="backdrop-glow"></div>
   <header class="site-header">
-    <div class="container nav-row">
-      <a href="/" class="brand">Personal Blog</a>
+    <div class="shell nav-shell">
+      <a href="/" class="brand">
+        <span class="brand-dot"></span>
+        Pointer Blog
+      </a>
       <nav class="nav">
         <a href="/">首页</a>
+        <a href="/posts/archive">归档</a>
         {% if current_user and current_user.is_admin %}
           <a href="/posts/admin">管理</a>
         {% endif %}
@@ -27,12 +32,15 @@
       </nav>
     </div>
   </header>
-  <main class="container main-content">
+  <main class="shell main-shell">
     {% block content %}{% endblock %}
   </main>
   <footer class="site-footer">
-    <div class="container footer-inner">Powered by FastAPI + MySQL</div>
+    <div class="shell footer-inner">
+      <p>Build with FastAPI · MySQL · Structured Content Pipeline</p>
+    </div>
   </footer>
+  {% block scripts %}{% endblock %}
 </body>
 </html>
 

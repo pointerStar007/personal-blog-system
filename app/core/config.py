@@ -10,6 +10,8 @@ class Settings(BaseSettings):
     app_debug: bool = True
     app_secret_key: str = Field(min_length=32, default="replace_with_a_long_random_secret")
     app_cookie_secure: bool = False
+    app_upload_dir: str = "uploads"
+    app_upload_max_mb: int = 20
     database_url: str = "mysql+pymysql://ai_env_bot123:ai_env_bot123@127.0.0.1:3306/ai_env"
     access_token_expire_minutes: int = 60 * 24
 

@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}归档 - Pointer Blog{% endblock %}
+{% block content %}
+<section class="archive-zone">
+  <p class="hero-kicker">Archive Timeline</p>
+  <h1>按时间归档</h1>
+  <ul class="archive-list">
+    {% for row in items %}
+      <li>
+        <a href="/?year={{ row.year }}&month={{ row.month }}">{{ row.year }}-{{ "%02d"|format(row.month|int) }}</a>
+        <span>{{ row.count }} 篇</span>
+      </li>
+    {% else %}
+      <li>暂无归档数据。</li>
+    {% endfor %}
+  </ul>
+</section>
+{% endblock %}
+

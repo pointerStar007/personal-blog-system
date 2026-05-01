@@ -1,8 +1,9 @@
 {% extends "base.html" %}
-{% block title %}注册 - Personal Blog{% endblock %}
+{% block title %}注册 - Pointer Blog{% endblock %}
 {% block content %}
 <section class="auth-box">
-  <h1>注册</h1>
+  <p class="hero-kicker">Create Account</p>
+  <h1>创建博客管理员</h1>
   {% if error %}
     <p class="error">{{ error }}</p>
   {% endif %}
@@ -24,4 +25,3 @@
   </form>
 </section>
 {% endblock %}
-
